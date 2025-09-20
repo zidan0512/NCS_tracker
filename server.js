@@ -4,6 +4,11 @@ const sqlite3 = require('sqlite3').verbose();
 const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
+const { google } = require('googleapis');
+const multer = require('multer');
+const archiver = require('archiver');
+const cron = require('node-cron');
+const fsExtra = require('fs-extra');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -392,9 +397,270 @@ app.get('/api/dashboard/stats', async (req, res) => {
     }
 });
 
+// Google Drive Configuration
+let driveAuth = null;
+let drive = null;
+
+// Configure multer for file uploads
+const upload = multer({ 
+    dest: 'uploads/',
+    limits: {
+        fileSize: 50 * 1024 * 1024 // 50MB limit
+    }
+});
+
+// Google Drive API setup
+const setupGoogleDrive = (credentials) => {
+    try {
+        const auth = new google.auth.GoogleAuth({
+            credentials: JSON.parse(credentials),
+            scopes: ['https://www.googleapis.com/auth/drive.file']
+        });
+        driveAuth = auth;
+        drive = google.drive({ version: 'v3', auth });
+        return true;
+    } catch (error) {
+        console.error('Error setting up Google Drive:', error);
+        return false;
+    }
+};
+
+// Create backup function
+const createBackup = async () => {
+    try {
+        const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+        const backupDir = path.join(__dirname, 'backups');
+        const backupFile = path.join(backupDir, `backup_${timestamp}.zip`);
+        
+        // Create backups directory if it doesn't exist
+        await fsExtra.ensureDir(backupDir);
+        
+        // Create zip archive
+        const output = fs.createWriteStream(backupFile);
+        const archive = archiver('zip', { zlib: { level: 9 } });
+        
+        return new Promise((resolve, reject) => {
+            output.on('close', () => resolve(backupFile));
+            archive.on('error', reject);
+            
+            archive.pipe(output);
+            
+            // Add database file
+            archive.file(path.join(__dirname, 'neurophysiology.db'), { name: 'neurophysiology.db' });
+            
+            // Add configuration files
+            archive.file(path.join(__dirname, 'package.json'), { name: 'package.json' });
+            
+            // Add public directory
+            archive.directory(path.join(__dirname, 'public'), 'public');
+            
+            archive.finalize();
+        });
+    } catch (error) {
+        console.error('Error creating backup:', error);
+        throw error;
+    }
+};
+
+// Upload to Google Drive
+const uploadToGoogleDrive = async (filePath, fileName) => {
+    if (!drive) {
+        throw new Error('Google Drive not configured');
+    }
+    
+    try {
+        const fileMetadata = {
+            name: fileName,
+            parents: ['1234567890'] // Replace with your folder ID or remove for root
+        };
+        
+        const media = {
+            mimeType: 'application/zip',
+            body: fs.createReadStream(filePath)
+        };
+        
+        const response = await drive.files.create({
+            resource: fileMetadata,
+            media: media,
+            fields: 'id,name,size,createdTime'
+        });
+        
+        return response.data;
+    } catch (error) {
+        console.error('Error uploading to Google Drive:', error);
+        throw error;
+    }
+};
+
+// Google Drive API endpoints
+app.post('/api/google-drive/setup', (req, res) => {
+    try {
+        const { credentials } = req.body;
+        
+        if (!credentials) {
+            return res.status(400).json({ error: 'Missing credentials' });
+        }
+        
+        const success = setupGoogleDrive(credentials);
+        
+        if (success) {
+            // Store credentials securely (in production, use proper encryption)
+            fs.writeFileSync(path.join(__dirname, 'drive-credentials.json'), credentials);
+            res.json({ success: true, message: 'Google Drive configured successfully' });
+        } else {
+            res.status(500).json({ error: 'Failed to configure Google Drive' });
+        }
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+app.post('/api/backup/create', async (req, res) => {
+    try {
+        const backupFile = await createBackup();
+        const fileName = path.basename(backupFile);
+        
+        res.json({ 
+            success: true, 
+            message: 'Backup created successfully',
+            file: fileName,
+            path: backupFile
+        });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+app.post('/api/backup/upload-to-drive', async (req, res) => {
+    try {
+        const { filePath } = req.body;
+        
+        if (!filePath || !fs.existsSync(filePath)) {
+            return res.status(400).json({ error: 'Invalid file path' });
+        }
+        
+        const fileName = `neurophysiology_backup_${new Date().toISOString().split('T')[0]}.zip`;
+        const driveFile = await uploadToGoogleDrive(filePath, fileName);
+        
+        // Clean up local backup file after successful upload
+        fs.unlinkSync(filePath);
+        
+        res.json({
+            success: true,
+            message: 'Backup uploaded to Google Drive successfully',
+            driveFile
+        });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+app.post('/api/backup/full', async (req, res) => {
+    try {
+        // Create backup
+        const backupFile = await createBackup();
+        
+        if (drive) {
+            // Upload to Google Drive if configured
+            const fileName = `neurophysiology_backup_${new Date().toISOString().split('T')[0]}.zip`;
+            const driveFile = await uploadToGoogleDrive(backupFile, fileName);
+            
+            // Clean up local file
+            fs.unlinkSync(backupFile);
+            
+            res.json({
+                success: true,
+                message: 'Backup created and uploaded to Google Drive successfully',
+                driveFile
+            });
+        } else {
+            res.json({
+                success: true,
+                message: 'Backup created locally (Google Drive not configured)',
+                file: path.basename(backupFile)
+            });
+        }
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// Restore from backup
+app.post('/api/backup/restore', upload.single('backupFile'), async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ error: 'No backup file provided' });
+        }
+        
+        // Extract and restore backup
+        // This is a simplified version - in production, add more validation
+        const extractPath = path.join(__dirname, 'restore_temp');
+        await fsExtra.ensureDir(extractPath);
+        
+        // Here you would implement ZIP extraction and database restoration
+        // For now, just return success
+        res.json({
+            success: true,
+            message: 'Backup restoration initiated (feature under development)'
+        });
+        
+        // Clean up
+        fs.unlinkSync(req.file.path);
+        await fsExtra.remove(extractPath);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// Get Google Drive status
+app.get('/api/google-drive/status', (req, res) => {
+    res.json({
+        configured: !!drive,
+        authenticated: !!driveAuth
+    });
+});
+
+// Auto-backup scheduler (runs daily at 2 AM)
+cron.schedule('0 2 * * *', async () => {
+    console.log('Running scheduled backup...');
+    try {
+        const backupFile = await createBackup();
+        
+        if (drive) {
+            const fileName = `neurophysiology_auto_backup_${new Date().toISOString().split('T')[0]}.zip`;
+            await uploadToGoogleDrive(backupFile, fileName);
+            fs.unlinkSync(backupFile);
+            console.log('Scheduled backup uploaded to Google Drive');
+        } else {
+            console.log('Scheduled backup created locally (Google Drive not configured)');
+        }
+    } catch (error) {
+        console.error('Scheduled backup failed:', error);
+    }
+});
+
+// Load Google Drive credentials on startup if they exist
+const credentialsPath = path.join(__dirname, 'drive-credentials.json');
+if (fs.existsSync(credentialsPath)) {
+    try {
+        const credentials = fs.readFileSync(credentialsPath, 'utf8');
+        setupGoogleDrive(credentials);
+        console.log('✅ Google Drive credentials loaded');
+    } catch (error) {
+        console.log('⚠️  Error loading Google Drive credentials:', error.message);
+    }
+}
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
-    res.json({ status: 'OK', timestamp: new Date().toISOString() });
+    res.json({ 
+        status: 'OK', 
+        timestamp: new Date().toISOString(),
+        googleDrive: {
+            configured: !!drive,
+            authenticated: !!driveAuth
+        }
+    });
 });
 
 // Serve the main app

@@ -497,6 +497,64 @@
                         </div>
                         <ul id="examTypesList" class="space-y-2"></ul>
                     </div>
+
+                    <!-- Google Drive Backup Settings -->
+                    <div class="bg-white rounded-lg shadow p-4">
+                        <h3 class="text-lg font-semibold mb-4 rtl:text-right ltr:text-left" data-translate="google_drive_backup">النسخ الاحتياطي إلى Google Drive</h3>
+                        
+                        <!-- Drive Status -->
+                        <div class="mb-4 p-3 rounded-md" id="driveStatus">
+                            <div class="flex items-center" id="driveStatusContent">
+                                <i class="fas fa-exclamation-triangle text-yellow-500 ml-2"></i>
+                                <span class="text-sm" data-translate="drive_not_configured">Google Drive غير مُعد</span>
+                            </div>
+                        </div>
+
+                        <!-- Setup Google Drive -->
+                        <div id="driveSetupSection" class="mb-4">
+                            <h4 class="text-md font-medium mb-2 rtl:text-right ltr:text-left" data-translate="setup_google_drive">إعداد Google Drive</h4>
+                            <p class="text-sm text-gray-600 mb-3 rtl:text-right ltr:text-left" data-translate="setup_drive_instructions">
+                                قم بإنشاء مشروع في Google Cloud Console وحمل ملف Service Account JSON
+                            </p>
+                            <textarea id="driveCredentials" rows="6" class="w-full px-3 py-2 border border-gray-300 rounded-md mb-2 rtl:text-right ltr:text-left text-sm font-mono" 
+                                placeholder="{"type": "service_account", "project_id": "your-project", ...}" data-translate-placeholder="paste_service_account_json">
+                            </textarea>
+                            <button onclick="setupGoogleDrive()" class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md touch-target mb-4" data-translate="setup_drive">
+                                <i class="fas fa-cloud-upload-alt ml-2"></i>
+                                إعداد Google Drive
+                            </button>
+                        </div>
+
+                        <!-- Backup Controls -->
+                        <div class="space-y-3">
+                            <button onclick="createBackup()" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md touch-target" data-translate="create_backup">
+                                <i class="fas fa-save ml-2"></i>
+                                إنشاء نسخة احتياطية محلية
+                            </button>
+                            <button onclick="createAndUploadBackup()" class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-md touch-target" data-translate="backup_to_drive">
+                                <i class="fas fa-cloud-upload-alt ml-2"></i>
+                                نسخ احتياطي إلى Google Drive
+                            </button>
+                            <div class="border-t pt-3">
+                                <h5 class="text-sm font-medium mb-2 rtl:text-right ltr:text-left" data-translate="restore_from_backup">استعادة من النسخة الاحتياطية</h5>
+                                <input type="file" id="backupFileInput" accept=".zip" class="w-full px-3 py-2 border border-gray-300 rounded-md mb-2" data-translate="select_backup_file">
+                                <button onclick="restoreFromBackup()" class="w-full bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-md touch-target" data-translate="restore_backup">
+                                    <i class="fas fa-upload ml-2"></i>
+                                    استعادة النسخة الاحتياطية
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Backup Schedule Info -->
+                        <div class="mt-4 p-3 bg-blue-50 rounded-md">
+                            <div class="flex items-center">
+                                <i class="fas fa-info-circle text-blue-500 ml-2"></i>
+                                <span class="text-sm text-blue-700" data-translate="auto_backup_info">
+                                    يتم إنشاء نسخة احتياطية تلقائية يوميًا في الساعة 2:00 صباحًا
+                                </span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -629,6 +687,23 @@
                 doctor_added_success: "تم إضافة الطبيب بنجاح!",
                 branch_added_success: "تم إضافة الفرع بنجاح!",
                 exam_type_added_success: "تم إضافة نوع الفحص بنجاح!",
+                google_drive_backup: "النسخ الاحتياطي إلى Google Drive",
+                drive_not_configured: "Google Drive غير مُعد",
+                drive_configured: "Google Drive مُعد ومتصل",
+                setup_google_drive: "إعداد Google Drive",
+                setup_drive_instructions: "قم بإنشاء مشروع في Google Cloud Console وحمل ملف Service Account JSON",
+                paste_service_account_json: "الصق محتويات ملف Service Account JSON هنا",
+                setup_drive: "إعداد Google Drive",
+                create_backup: "إنشاء نسخة احتياطية محلية",
+                backup_to_drive: "نسخ احتياطي إلى Google Drive",
+                restore_from_backup: "استعادة من النسخة الاحتياطية",
+                select_backup_file: "اختر ملف النسخة الاحتياطية",
+                restore_backup: "استعادة النسخة الاحتياطية",
+                auto_backup_info: "يتم إنشاء نسخة احتياطية تلقائية يوميًا في الساعة 2:00 صباحًا",
+                backup_created_success: "تم إنشاء النسخة الاحتياطية بنجاح!",
+                backup_uploaded_success: "تم رفع النسخة الاحتياطية إلى Google Drive بنجاح!",
+                drive_setup_success: "تم إعداد Google Drive بنجاح!",
+                backup_restore_success: "تم استعادة النسخة الاحتياطية بنجاح!",
                 item_deleted_success: "تم حذف العنصر بنجاح!",
                 pdf_exported_success: "تم تصدير PDF بنجاح!",
                 excel_exported_success: "تم تصدير ملف Excel بنجاح!",
@@ -708,6 +783,23 @@
                 doctor_added_success: "Doctor added successfully!",
                 branch_added_success: "Branch added successfully!",
                 exam_type_added_success: "Examination type added successfully!",
+                google_drive_backup: "Google Drive Backup",
+                drive_not_configured: "Google Drive not configured",
+                drive_configured: "Google Drive configured and connected",
+                setup_google_drive: "Setup Google Drive",
+                setup_drive_instructions: "Create a project in Google Cloud Console and download Service Account JSON file",
+                paste_service_account_json: "Paste Service Account JSON content here",
+                setup_drive: "Setup Google Drive",
+                create_backup: "Create Local Backup",
+                backup_to_drive: "Backup to Google Drive",
+                restore_from_backup: "Restore from Backup",
+                select_backup_file: "Select backup file",
+                restore_backup: "Restore Backup",
+                auto_backup_info: "Automatic backup is created daily at 2:00 AM",
+                backup_created_success: "Backup created successfully!",
+                backup_uploaded_success: "Backup uploaded to Google Drive successfully!",
+                drive_setup_success: "Google Drive setup successfully!",
+                backup_restore_success: "Backup restored successfully!",
                 item_deleted_success: "Item deleted successfully!",
                 pdf_exported_success: "PDF exported successfully!",
                 excel_exported_success: "Excel file exported successfully!",
@@ -1407,6 +1499,7 @@
             displayList('doctorsList', doctors, 'doctor');
             displayList('branchesList', branches, 'branch');
             displayList('examTypesList', examTypes, 'examType');
+            checkGoogleDriveStatus(); // Check Google Drive status
         }
 
         function displayList(elementId, items, type) {
@@ -1534,6 +1627,162 @@
                 } catch (error) {
                     showNotification('Failed to delete item', 'error');
                 }
+            }
+        }
+
+        // Google Drive Functions
+        async function checkGoogleDriveStatus() {
+            try {
+                const status = await apiRequest('/google-drive/status');
+                updateDriveStatusUI(status.configured);
+                return status.configured;
+            } catch (error) {
+                console.error('Failed to check Google Drive status:', error);
+                updateDriveStatusUI(false);
+                return false;
+            }
+        }
+
+        function updateDriveStatusUI(isConfigured) {
+            const statusDiv = document.getElementById('driveStatus');
+            const statusContent = document.getElementById('driveStatusContent');
+            const setupSection = document.getElementById('driveSetupSection');
+            
+            if (isConfigured) {
+                statusDiv.className = 'mb-4 p-3 rounded-md bg-green-50 border border-green-200';
+                statusContent.innerHTML = `
+                    <i class="fas fa-check-circle text-green-500 ml-2"></i>
+                    <span class="text-sm text-green-700" data-translate="drive_configured">Google Drive مُعد ومتصل</span>
+                `;
+                setupSection.style.display = 'none';
+            } else {
+                statusDiv.className = 'mb-4 p-3 rounded-md bg-yellow-50 border border-yellow-200';
+                statusContent.innerHTML = `
+                    <i class="fas fa-exclamation-triangle text-yellow-500 ml-2"></i>
+                    <span class="text-sm text-yellow-700" data-translate="drive_not_configured">Google Drive غير مُعد</span>
+                `;
+                setupSection.style.display = 'block';
+            }
+        }
+
+        async function setupGoogleDrive() {
+            const credentials = document.getElementById('driveCredentials').value.trim();
+            
+            if (!credentials) {
+                showNotification('Please paste the Service Account JSON credentials', 'error');
+                return;
+            }
+
+            try {
+                JSON.parse(credentials); // Validate JSON
+            } catch (error) {
+                showNotification('Invalid JSON format. Please check your credentials.', 'error');
+                return;
+            }
+
+            try {
+                const response = await apiRequest('/google-drive/setup', {
+                    method: 'POST',
+                    body: JSON.stringify({ credentials })
+                });
+
+                if (response.success) {
+                    showNotification(translations[currentLanguage].drive_setup_success, 'success');
+                    document.getElementById('driveCredentials').value = '';
+                    updateDriveStatusUI(true);
+                } else {
+                    showNotification('Failed to setup Google Drive', 'error');
+                }
+            } catch (error) {
+                showNotification('Error setting up Google Drive: ' + error.message, 'error');
+            }
+        }
+
+        async function createBackup() {
+            try {
+                showNotification('Creating backup...', 'info');
+                
+                const response = await apiRequest('/backup/create', {
+                    method: 'POST'
+                });
+
+                if (response.success) {
+                    showNotification(translations[currentLanguage].backup_created_success, 'success');
+                } else {
+                    showNotification('Failed to create backup', 'error');
+                }
+            } catch (error) {
+                showNotification('Error creating backup: ' + error.message, 'error');
+            }
+        }
+
+        async function createAndUploadBackup() {
+            const isConfigured = await checkGoogleDriveStatus();
+            
+            if (!isConfigured) {
+                showNotification('Please setup Google Drive first', 'error');
+                return;
+            }
+
+            try {
+                showNotification('Creating and uploading backup to Google Drive...', 'info');
+                
+                const response = await apiRequest('/backup/full', {
+                    method: 'POST'
+                });
+
+                if (response.success) {
+                    showNotification(translations[currentLanguage].backup_uploaded_success, 'success');
+                } else {
+                    showNotification('Failed to create and upload backup', 'error');
+                }
+            } catch (error) {
+                showNotification('Error creating backup: ' + error.message, 'error');
+            }
+        }
+
+        async function restoreFromBackup() {
+            const fileInput = document.getElementById('backupFileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showNotification('Please select a backup file', 'error');
+                return;
+            }
+
+            if (!file.name.endsWith('.zip')) {
+                showNotification('Please select a valid ZIP backup file', 'error');
+                return;
+            }
+
+            const confirmRestore = confirm('هل أنت متأكد من استعادة النسخة الاحتياطية؟ سيتم استبدال البيانات الحالية.');
+            if (!confirmRestore) return;
+
+            try {
+                showNotification('Restoring backup...', 'info');
+                
+                const formData = new FormData();
+                formData.append('backupFile', file);
+
+                const response = await fetch(`${API_BASE_URL}/backup/restore`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showNotification(translations[currentLanguage].backup_restore_success, 'success');
+                    fileInput.value = '';
+                    // Reload data after restore
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                } else {
+                    showNotification('Failed to restore backup: ' + result.error, 'error');
+                }
+            } catch (error) {
+                showNotification('Error restoring backup: ' + error.message, 'error');
             }
         }
 
