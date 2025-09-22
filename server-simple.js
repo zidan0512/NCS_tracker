@@ -28,26 +28,25 @@ if (!fs.existsSync(dbDir)) {
     fs.mkdirSync(dbDir);
 }
 
-// Initialize data files if they don't exist
+// Initialize data files if they don't exist (without default data)
 const initializeDataFiles = () => {
-    const defaultDoctors = ['Dr. Ahmed Hassan', 'Dr. Sarah Mohamed', 'Dr. Omar Ali'];
-    const defaultBranches = ['Main Branch', 'North Branch', 'South Branch'];
-    const defaultExamTypes = ['NCS only', 'NCS + EMG', 'EEG', 'Evoked Potentials', 'Sleep Study'];
+    // Initialize empty arrays for all data types
+    const emptyArray = [];
 
     if (!fs.existsSync(casesFile)) {
-        fs.writeFileSync(casesFile, JSON.stringify([]));
+        fs.writeFileSync(casesFile, JSON.stringify(emptyArray));
     }
     
     if (!fs.existsSync(doctorsFile)) {
-        fs.writeFileSync(doctorsFile, JSON.stringify(defaultDoctors));
+        fs.writeFileSync(doctorsFile, JSON.stringify(emptyArray));
     }
     
     if (!fs.existsSync(branchesFile)) {
-        fs.writeFileSync(branchesFile, JSON.stringify(defaultBranches));
+        fs.writeFileSync(branchesFile, JSON.stringify(emptyArray));
     }
     
     if (!fs.existsSync(examTypesFile)) {
-        fs.writeFileSync(examTypesFile, JSON.stringify(defaultExamTypes));
+        fs.writeFileSync(examTypesFile, JSON.stringify(emptyArray));
     }
 };
 

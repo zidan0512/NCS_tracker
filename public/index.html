@@ -109,10 +109,41 @@
             transform: translateY(0);
         }
         
-        /* Language switcher */
+        /* Enhanced Language switcher */
         .lang-switcher {
             position: relative;
             display: inline-block;
+        }
+        
+        .lang-toggle-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white !important;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .lang-toggle-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+        
+        .lang-flag {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            font-weight: bold;
+            margin-left: 8px;
         }
         
         .lang-dropdown {
@@ -121,30 +152,200 @@
             right: 0;
             background: white;
             border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            min-width: 120px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            min-width: 140px;
             z-index: 1000;
             display: none;
+            overflow: hidden;
+            margin-top: 8px;
         }
         
         .lang-dropdown.show {
             display: block;
+            animation: dropdownShow 0.2s ease-out;
+        }
+        
+        @keyframes dropdownShow {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
         
         .lang-option {
-            padding: 8px 16px;
+            padding: 12px 16px;
             cursor: pointer;
-            transition: background-color 0.2s;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #374151;
+            font-weight: 500;
+        }
+        
+        .lang-option:last-child {
+            border-bottom: none;
         }
         
         .lang-option:hover {
-            background-color: #f3f4f6;
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            color: #1e40af;
         }
         
         .lang-option.active {
-            background-color: #2563eb;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
             color: white;
+        }
+        
+        .lang-option .fa-check {
+            color: #10b981;
+            font-size: 14px;
+        }
+        
+        /* Enhanced color scheme */
+        body {
+            color: #1f2937 !important;
+            background: #f8fafc !important;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        .text-gray-600 {
+            color: #4b5563 !important;
+        }
+        
+        .text-gray-700 {
+            color: #374151 !important;
+        }
+        
+        .text-gray-800 {
+            color: #1f2937 !important;
+        }
+        
+        /* Enhanced navigation with glassmorphism */
+        nav {
+            background: linear-gradient(135deg, #1e40af, #2563eb) !important;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Enhanced cards */
+        .bg-white {
+            background: rgba(255, 255, 255, 0.9) !important;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .rounded-lg {
+            border-radius: 16px !important;
+        }
+        
+        .shadow {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08), 0 4px 10px rgba(0, 0, 0, 0.04) !important;
+        }
+        
+        /* Enhanced buttons */
+        .btn-primary, .bg-blue-600 {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+            border: none !important;
+            font-weight: 500 !important;
+            transition: all 0.3s ease !important;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.2) !important;
+        }
+        
+        .btn-primary:hover, .bg-blue-600:hover {
+            background: linear-gradient(135deg, #1d4ed8, #1e3a8a) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4) !important;
+        }
+        
+        .bg-green-600 {
+            background: linear-gradient(135deg, #10b981, #059669) !important;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2) !important;
+        }
+        
+        .bg-green-600:hover {
+            background: linear-gradient(135deg, #059669, #047857) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4) !important;
+        }
+        
+        .bg-purple-600 {
+            background: linear-gradient(135deg, #9333ea, #7c3aed) !important;
+            box-shadow: 0 4px 15px rgba(147, 51, 234, 0.2) !important;
+        }
+        
+        .bg-purple-600:hover {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 8px 25px rgba(147, 51, 234, 0.4) !important;
+        }
+        
+        .bg-orange-600 {
+            background: linear-gradient(135deg, #ea580c, #dc2626) !important;
+            box-shadow: 0 4px 15px rgba(234, 88, 12, 0.2) !important;
+        }
+        
+        .bg-orange-600:hover {
+            background: linear-gradient(135deg, #dc2626, #b91c1c) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 8px 25px rgba(234, 88, 12, 0.4) !important;
+        }
+        
+        /* Enhanced form inputs */
+        input, select, textarea {
+            border: 2px solid #e2e8f0 !important;
+            border-radius: 12px !important;
+            transition: all 0.2s ease !important;
+            background: rgba(255, 255, 255, 0.8) !important;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: #2563eb !important;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1) !important;
+            outline: none !important;
+        }
+        
+        /* Enhanced navigation buttons */
+        .nav-btn.active {
+            background: rgba(255, 255, 255, 0.2) !important;
+            color: white !important;
+            border-radius: 12px !important;
+            transform: translateY(-1px);
+        }
+        
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.1) !important;
+            border-radius: 12px !important;
+            transition: all 0.2s ease !important;
+        }
+        
+        /* Enhanced stats cards */
+        .grid > div {
+            transition: all 0.3s ease !important;
+        }
+        
+        .grid > div:hover {
+            transform: translateY(-4px) !important;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12) !important;
+        }
+        
+        /* Enhanced notifications */
+        .notification {
+            backdrop-filter: blur(20px) !important;
+            border-radius: 16px !important;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        }
+        
+        /* Smooth transitions for all elements */
+        * {
+            transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease !important;
         }
     </style>
 </head>
@@ -178,21 +379,23 @@
         <div class="container mx-auto flex items-center justify-between">
             <h1 class="text-xl font-bold" data-translate="app_title">متتبع الفسيولوجيا العصبية - زيدان</h1>
             <div class="flex items-center gap-3">
-                <!-- Language Switcher -->
+                <!-- Enhanced Language Switcher -->
                 <div class="lang-switcher">
-                    <button id="langToggle" class="p-2 hover:bg-blue-700 rounded-lg touch-target flex items-center gap-2">
-                        <i class="fas fa-globe"></i>
-                        <span id="currentLang">العربية</span>
-                        <i class="fas fa-chevron-down text-xs"></i>
+                    <button id="langToggle" class="lang-toggle-btn p-3 rounded-lg touch-target flex items-center gap-2">
+                        <span id="currentLang" class="font-medium">العربية</span>
+                        <div class="lang-flag" id="currentFlag">ع</div>
+                        <i class="fas fa-chevron-down text-xs ml-1 transition-transform duration-200"></i>
                     </button>
                     <div id="langDropdown" class="lang-dropdown">
                         <div class="lang-option" data-lang="ar">
-                            <i class="fas fa-check mr-2 opacity-0" id="check-ar"></i>
-                            العربية
+                            <div class="lang-flag" style="background: linear-gradient(135deg, #10b981, #059669);">ع</div>
+                            <span>العربية</span>
+                            <i class="fas fa-check mr-2 opacity-0 ml-auto" id="check-ar"></i>
                         </div>
                         <div class="lang-option" data-lang="en">
-                            <i class="fas fa-check mr-2 opacity-0" id="check-en"></i>
-                            English
+                            <div class="lang-flag" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);">EN</div>
+                            <span>English</span>
+                            <i class="fas fa-check mr-2 opacity-0 ml-auto" id="check-en"></i>
                         </div>
                     </div>
                 </div>
@@ -881,8 +1084,11 @@
             // Update language switcher
             updateLanguageSwitcher();
             
-            // Hide dropdown
-            document.getElementById('langDropdown').classList.remove('show');
+            // Hide dropdown and reset chevron
+            const dropdown = document.getElementById('langDropdown');
+            const chevron = document.querySelector('#langToggle .fa-chevron-down');
+            dropdown.classList.remove('show');
+            chevron.style.transform = 'rotate(0deg)';
         }
 
         function updateTranslations() {
@@ -906,15 +1112,20 @@
 
         function updateLanguageSwitcher() {
             const currentLangElement = document.getElementById('currentLang');
+            const currentFlagElement = document.getElementById('currentFlag');
             const checkAr = document.getElementById('check-ar');
             const checkEn = document.getElementById('check-en');
             
             if (currentLanguage === 'ar') {
                 currentLangElement.textContent = 'العربية';
+                currentFlagElement.textContent = 'ع';
+                currentFlagElement.style.background = 'linear-gradient(135deg, #10b981, #059669)';
                 checkAr.classList.remove('opacity-0');
                 checkEn.classList.add('opacity-0');
             } else {
                 currentLangElement.textContent = 'English';
+                currentFlagElement.textContent = 'EN';
+                currentFlagElement.style.background = 'linear-gradient(135deg, #3b82f6, #1d4ed8)';
                 checkEn.classList.remove('opacity-0');
                 checkAr.classList.add('opacity-0');
             }
@@ -923,7 +1134,10 @@
         // Language switcher event listeners
         document.getElementById('langToggle').addEventListener('click', () => {
             const dropdown = document.getElementById('langDropdown');
+            const chevron = document.querySelector('#langToggle .fa-chevron-down');
+            
             dropdown.classList.toggle('show');
+            chevron.style.transform = dropdown.classList.contains('show') ? 'rotate(180deg)' : 'rotate(0deg)';
         });
 
         document.querySelectorAll('.lang-option').forEach(option => {
@@ -936,8 +1150,12 @@
         // Close dropdown when clicking outside
         document.addEventListener('click', (e) => {
             const langSwitcher = document.querySelector('.lang-switcher');
+            const dropdown = document.getElementById('langDropdown');
+            const chevron = document.querySelector('#langToggle .fa-chevron-down');
+            
             if (!langSwitcher.contains(e.target)) {
-                document.getElementById('langDropdown').classList.remove('show');
+                dropdown.classList.remove('show');
+                chevron.style.transform = 'rotate(0deg)';
             }
         });
 

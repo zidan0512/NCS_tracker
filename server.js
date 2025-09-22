@@ -59,22 +59,8 @@ db.serialize(() => {
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )`);
 
-    // Insert default data
-    const defaultDoctors = ['Dr. Ahmed Hassan', 'Dr. Sarah Mohamed', 'Dr. Omar Ali'];
-    const defaultBranches = ['Main Branch', 'North Branch', 'South Branch'];
-    const defaultExamTypes = ['NCS only', 'NCS + EMG', 'EEG', 'Evoked Potentials', 'Sleep Study'];
-
-    defaultDoctors.forEach(doctor => {
-        db.run('INSERT OR IGNORE INTO doctors (name) VALUES (?)', [doctor]);
-    });
-
-    defaultBranches.forEach(branch => {
-        db.run('INSERT OR IGNORE INTO branches (name) VALUES (?)', [branch]);
-    });
-
-    defaultExamTypes.forEach(type => {
-        db.run('INSERT OR IGNORE INTO exam_types (name) VALUES (?)', [type]);
-    });
+    // Tables are now initialized empty - no default data
+    // Users can add their own doctors, branches, and exam types through the interface
 });
 
 // Helper function for database queries
